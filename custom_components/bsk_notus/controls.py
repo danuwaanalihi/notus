@@ -98,7 +98,18 @@ SWITCH_CONTROLS = (
     NotusControl("deviceStatus", "power", 0, 1, is_switch=True),
     NotusControl("manualBoostState", "manual_boost", 0, 1, is_switch=True),
 )
+# The unit stores its timer separately from continuous fan presets.
+# Keep the timer bounded even if the Home Assistant host is offline.
+TIMED_BOOST_CONTROLS = (
+    NotusControl("manualBoostVentilatorFanSpeed", "timed_boost_supply", 1, 100,
+                 is_config=True, percentage_mode=True),
+    NotusControl("manualBoostAspiratorFanSpeed", "timed_boost_extract", 1, 100,
+                 is_config=True, percentage_mode=True),
+    NotusControl("manualBoostTime", "timed_boost_minutes", 5, 30,
+                 step=5, is_config=True),
+)
 NUMBER_CONTROLS = (
+    *TIMED_BOOST_CONTROLS,
     NotusControl("ventilatorFanSpeed", "supply_fan_speed", 0, 100, percentage_mode=True),
     NotusControl("aspiratorFanSpeed", "extract_fan_speed", 0, 100, percentage_mode=True),
     NotusControl("setTemperature", "target_temperature", 150, 300, scale=10, step=10),

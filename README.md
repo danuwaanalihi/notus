@@ -7,7 +7,7 @@ Unofficial Home Assistant integration for BSK NOTUS heat-recovery ventilation un
 
 ## Status
 
-Version **0.3.0** preserves all 28 read-only entities from v0.1.0 and the six v0.2.0 control identities. It adds configurable fan presets and free cooling mode for the verified `BSK-IGK-LCD-V1.0` / `IGKLCDV10Device`. A device with all supported fields has 47 entities: 28 read-only entities and 19 controls.
+Version **0.3.0** preserves all 28 read-only entities from v0.1.0 and the six v0.2.0 control identities. It adds configurable fan presets and free cooling mode for the verified `BSK-IGK-LCD-V1.0` / `IGKLCDV10Device`. The original 47 entities are preserved. Three further configuration numbers appear on LCD units that report valid timed boost fields.
 
 The NOTUS write endpoint and sparse payload are grounded in the BSK Connect Android client. See [protocol evidence and confirmation behavior](docs/write-protocol.md). All control state comes from cloud read-back. Writes and polling are serialized; parallel changes send separate fields and cannot replay an old full-device snapshot.
 
@@ -32,6 +32,8 @@ Each discovered NOTUS is represented as one Home Assistant device. The stable id
 
 | Entity | Range | Cloud field |
 | --- | --- | --- |
+| Timed boost supply / extract | 1–100% in CS mode | `manualBoostVentilatorFanSpeed`, `manualBoostAspiratorFanSpeed` |
+| Timed boost duration | 5–30 min in five-minute steps | `manualBoostTime` |
 | Power switch | Off / On | `deviceStatus` |
 | Manual boost switch | Off / On | `manualBoostState` |
 | Supply fan preset select | Night / Low / Medium / High / Boost | `ventilatorFanSpeed`, using current preset percentages |
@@ -44,7 +46,7 @@ Each discovered NOTUS is represented as one Home Assistant device. The stable id
 | Target humidity number | 0–100%, step 1% | `setHumidity` |
 | Free cooling mode select | Off / On / Auto | `freeCoolingSetting` (0 / 1 / 2) |
 
-Controls require the verified model/type, a real `deviceID` and a valid existing field. Fan percentage controls additionally require `opMode == "CS"`; the app uses different units in other modes. Other readable NOTUS models retain read-only discovery. Existing sensor and binary-sensor identities are unchanged. Operation mode, manual boost speed/time and installer settings remain read-only or unexposed.
+Controls require the verified model/type, a real `deviceID` and a valid existing field. Fan percentage controls additionally require `opMode == "CS"`; the app uses different units in other modes. Other readable NOTUS models retain read-only discovery. Existing sensor and binary-sensor identities are unchanged. Edit timed boost only when it is off. These settings also apply to boost started at the panel. Set both normal fans to a suitable return speed before activating the manual boost switch. Operation mode and installer settings remain read-only or unexposed.
 
 The app's **Advanced Settings → Fan speeds** page configures each named preset separately for both fans. The ten corresponding HA numbers appear under Configuration. Selecting a preset resolves its percentage from a fresh cloud payload under the write lock, including after another queued preset edit. Missing or invalid percentages are never replaced with defaults. Changing a preset's percentage and selecting that preset are separate commands; HA only shows resulting values confirmed by the cloud.
 

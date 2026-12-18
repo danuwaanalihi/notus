@@ -59,6 +59,9 @@
       }
     },
     "number": {
+      "timed_boost_supply": {"name": "Timed boost supply"},
+      "timed_boost_extract": {"name": "Timed boost extract"},
+      "timed_boost_minutes": {"name": "Timed boost minutes"},
       "supply_fan_speed": {
         "name": "Supply fan speed"
       },

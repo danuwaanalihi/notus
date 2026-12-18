@@ -3,7 +3,7 @@
 from typing import override
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity, NumberMode
-from homeassistant.const import PERCENTAGE, UnitOfTemperature
+from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
@@ -51,7 +51,11 @@ class BSKNotusNumber(BSKNotusEntity, NumberEntity):
         self._attr_native_step = control.step / control.scale
         if control.is_config:
             self._attr_entity_category = EntityCategory.CONFIG
-        if control.key == "setTemperature":
+        if control.key == "manualBoostTime":
+            self._attr_device_class = NumberDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
+            self._attr_icon = "mdi:timer-outline"
+        elif control.key == "setTemperature":
             self._attr_device_class = NumberDeviceClass.TEMPERATURE
             self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         else:

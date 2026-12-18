@@ -19,6 +19,7 @@ from .const import DOMAIN, LOGGER, SCAN_INTERVAL
 from .controls import (
     CONTROLS,
     FAN_PRESET_FIELDS,
+    TIMED_BOOST_CONTROLS,
     NotusControl,
     fan_preset_values,
     supports_control,
@@ -92,6 +93,14 @@ class BSKNotusCoordinator(DataUpdateCoordinator[dict[str, NotusDevice]]):
                     self.async_set_updated_data({d.identity: d for d in devices})
                     raise HomeAssistantError("This NOTUS control is unavailable")
 
+                if (
+                    control in TIMED_BOOST_CONTROLS
+                    and CONTROLS["manualBoostState"].raw_value(
+                        device.value("manualBoostState")
+                    ) != 0
+                ):
+                    self.async_set_updated_data({d.identity: d for d in devices})
+                    raise HomeAssistantError("Timed boost must be confirmed off before editing")
                 if key in FAN_PRESET_FIELDS:
                     values = fan_preset_values(device, key)
                     if values is None:

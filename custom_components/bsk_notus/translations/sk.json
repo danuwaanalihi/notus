@@ -59,6 +59,9 @@
       }
     },
     "number": {
+      "timed_boost_supply": {"name": "Časovaný BOOST prívod"},
+      "timed_boost_extract": {"name": "Časovaný BOOST odťah"},
+      "timed_boost_minutes": {"name": "Časovaný BOOST trvanie"},
       "supply_fan_speed": {
         "name": "Rýchlosť prívodného ventilátora"
       },

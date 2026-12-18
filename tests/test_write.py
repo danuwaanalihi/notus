@@ -458,6 +458,34 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.coordinator.data["test-device"].value("setHumidity"), 71)
         self.assertEqual(self.coordinator.data["test-device"].value("setTemperature"), 220)
 
+    async def test_timed_boost_configuration_is_separate_and_bounded(self):
+        for key in ("manualBoostVentilatorFanSpeed", "manualBoostAspiratorFanSpeed"):
+            self.assertTrue(CONTROLS[key].valid_write(100))
+            self.assertFalse(CONTROLS[key].valid_write(101))
+            self.assertFalse(CONTROLS[key].valid_write(0))
+            self.assertFalse(supports_control(device(), CONTROLS[key]))
+            self.assertFalse(supports_control(device(opMode="CF", **{key: 80}), CONTROLS[key]))
+        for minutes in (0, 7, 31, 60, True):
+            self.assertFalse(CONTROLS["manualBoostTime"].valid_write(minutes))
+        with self.assertRaises(HomeAssistantError):
+            self.client.async_list_notus_devices.return_value = [
+                device(manualBoostTime=30, manualBoostState=1)
+            ]
+            await self.coordinator.async_set_control("test-device", "manualBoostTime", 15)
+        self.client.async_write_control.assert_not_awaited()
+
+    async def test_timed_boost_uses_separate_fields_and_confirmed_readback(self):
+        for key, old, new in (("manualBoostAspiratorFanSpeed", 80, 100),
+                              ("manualBoostVentilatorFanSpeed", 80, 100),
+                              ("manualBoostTime", 15, 30)):
+            self.client.async_list_notus_devices.side_effect = [
+                [device(**{key: old})], [device(**{key: new})]
+            ]
+            await self.coordinator.async_set_control("test-device", key, new)
+            self.client.async_write_control.assert_awaited_with("test-device", key, new)
+            self.assertEqual(self.coordinator.data["test-device"].value(key), new)
+            self.assertEqual(self.coordinator.data["test-device"].value("ventilatorFanSpeed"), 40)
+
     async def test_switch_uses_integer_bool_and_confirmed_state(self):
         entity = BSKNotusSwitch(self.coordinator, device(), CONTROLS["manualBoostState"])
         self.assertFalse(entity.is_on)

@@ -107,7 +107,9 @@ mode is outside the confirmed device semantics and is not writable here.
 The existing `freeCoolingStatus` binary sensor is a separate running-state
 field and is never used as the setting or as write confirmation.
 
-No writable operation mode, manual boost speed/duration, heater or installer
+The LCD payload also exposes manualBoostTime (minutes), manualBoostVentilatorFanSpeed and manualBoostAspiratorFanSpeed (percent in CS mode). The integration limits configuration to 5–30 minutes in 5-minute steps and 1–100 percent, requires the timer to be off and checks each sparse write by fresh read-back. These are local restrictions. A read-back confirms a cloud setting, not airflow or timer expiry. Timed boost is separate from the two persistent fan presets.
+
+No writable operation mode, heater or installer
 settings are exposed. The live operation-mode string is not used to guess a
 writable enum.
 
